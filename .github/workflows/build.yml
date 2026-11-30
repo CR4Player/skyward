@@ -1,9 +1,10 @@
 name: Build
 
-# Every push is linted and tested, and the recovery is built for every
-# device in devices/, each image zipped. A tag starting with v publishes
-# those zips as a release, each shown as the phone it is for. Run by hand,
-# it can build for one device alone.
+# Every push is linted and tested, and the recovery is built for one device
+# in devices/, the Xiaomi 17 Pro Max (popsicle) on OS4.0.8.0 unless another
+# is named, and the image is zipped. A tag starting with v publishes a
+# release, built for every device, each zip shown as the phone it is for.
+# Run by hand, it builds for the device named, and for popsicle when none is.
 on:
   push:
     branches: ["**"]
@@ -13,7 +14,7 @@ on:
       device:
         description: The codename of the one device to build for; every device when empty
         required: false
-        default: ""
+        default: "popsicle"
 
 permissions:
   contents: read
@@ -97,11 +98,14 @@ jobs:
         env:
           DEVICE: ${{ inputs.device }}
         run: |
-          if [ -n "$DEVICE" ]; then
-            test -f "devices/$DEVICE.toml"
-            echo "devices=$(jq -nc --arg device "$DEVICE" '[$device]')" >> "$GITHUB_OUTPUT"
-          else
+          # A release holds every device; a push or a run by hand builds the
+          # one named, and popsicle, the Xiaomi 17 Pro Max, when none is.
+          if [ -z "$DEVICE" ] && [ "$GITHUB_REF_TYPE" = "tag" ]; then
             echo "devices=$(basename -s .toml devices/*.toml | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+          else
+            device="${DEVICE:-popsicle}"
+            test -f "devices/$device.toml"
+            echo "devices=$(jq -nc --arg device "$device" '[$device]')" >> "$GITHUB_OUTPUT"
           fi
 
   recovery:
