@@ -1276,7 +1276,16 @@ impl<'a> Pages<'a> {
         let inputs = Inputs::open(w, h, cfg.touch.writes.clone())?;
         let started = Instant::now();
         let control = Control::open()?;
-        let haptics = cfg.haptics.as_ref().map(Haptics::open).transpose()?;
+        // A recovery built on a stock build whose kernel leaves the motor
+        // out of its device tree has no force-feedback device to take: the
+        // recovery runs without one rather than not at all.
+        let haptics = cfg.haptics.as_ref().and_then(|cfg| match Haptics::open(cfg) {
+            Ok(haptics) => Some(haptics),
+            Err(e) => {
+                eprintln!("haptics: {e:#}; the recovery runs without its motor");
+                None
+            }
+        });
         let backlight = Backlight::open()?;
         let first = match &request.work {
             Work::Fastboot => Screen::Fastboot,
