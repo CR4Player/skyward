@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 const EV_FF: u16 = 0x15;
 const FF_PERIODIC: u16 = 0x51;
 const FF_CUSTOM: u16 = 0x5d;
-const FF_SINE: u16 = 0x53;
+const FF_SINE: u16 = 0x5a;
 
 /// The ticks play at this share of the drive the driver gives samples at in
 /// full, whatever the slider says: the 17 Ultra's own system plays them at
